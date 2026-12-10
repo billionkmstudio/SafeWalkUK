@@ -436,7 +436,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0);}
     © 2026 <a href="https://www.billionstudio.co.uk/" target="_blank" rel="noopener" style="color:var(--safe-t);text-decoration:none;font-weight:500;">Billion Studio</a>. All Rights Reserved. | <a href="mailto:info@billionstudio.app" style="color:var(--t2);text-decoration:none;" onclick="event.stopPropagation()">info@billionstudio.app</a> | <a href="#" onclick="event.stopPropagation();openLegalModal();" style="color:var(--t2);text-decoration:underline;">Disclaimer &amp; Terms</a> | <span style="font-family:'JetBrains Mono',monospace;">v1.9.3</span> | <span style="color:var(--t3);">Guides: <a href="/how-it-works/" onclick="event.stopPropagation()" style="color:var(--t2);">How it works</a> · <a href="/data-sources/" onclick="event.stopPropagation()" style="color:var(--t2);">Data sources</a> · <a href="/night-walking-safety-tips-uk/" onclick="event.stopPropagation()" style="color:var(--t2);">Safety tips</a> · <a href="/guildford/" onclick="event.stopPropagation()" style="color:var(--t2);">Guildford</a> · <a href="/london/" onclick="event.stopPropagation()" style="color:var(--t2);">London</a> · <a href="/manchester/" onclick="event.stopPropagation()" style="color:var(--t2);">Manchester</a> · <a href="/zh/" onclick="event.stopPropagation()" style="color:var(--t2);">中文指南</a></span><br>
     <span style="color:var(--t3);font-size:9px;line-height:1.6;">Important: SafeWalk UK uses publicly available crime, mapping and location data to provide an experimental route-risk indicator. Crime data may be incomplete or delayed, and a higher score does not guarantee safety. Always use your own judgement and follow local safety advice.</span>
     </div>
-    <div class="footer-hint">© Billion Studio · v1.9.3 · tap for info</div>
+    <div class="footer-hint">© Billion Studio · v1.9.5 · tap for info</div>
   </footer>
 </div>
 
@@ -451,7 +451,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0);}
     <div class="pwa-banner-sub">A newer version of SafeWalk UK is ready</div>
   </div>
   <button class="pwa-banner-btn" onclick="applySwUpdate()">Refresh</button>
-  <button class="pwa-banner-close" onclick="document.getElementById('updateToast').classList.remove('show')">✕</button>
+  <button class="pwa-banner-close" onclick="wantPrompt('update',false)">✕</button>
 </div>
 
 <!-- PWA Install Banner -->
@@ -1134,7 +1134,7 @@ try{const[f,t]=await Promise.all([geocode(fq,acS.from),geocode(tq,acS.to)]);
   crimeData=crimeResult;
   showS('Scoring safety...');routes.forEach(r=>scoreRoute(r,crimeData));routes.sort((a,b)=>b.safetyScore-a.safetyScore);clearMap();displayRoutes(f,t);showPOIMarkers();selR=0;highlightRoute(0);hideS();showShareBar();
   if(typeof gtag==='function')gtag('event','route_found',{route_count:routes.length,best_score:routes[0].safetyScore,distance_mi:+fD(routes[0].distance)});
-  recordRecentRoute(f,t);
+  recordRecentRoute(f,t);routeFound=true;maybeOfferInstall();
   // Map is the main event: collapse the intro banner + full search form into a compact
   // summary, and default the route-card sheet to its collapsed (one-line score summary)
   // state, so the map gets most of the screen right after a search instead of the cards.
@@ -1480,6 +1480,7 @@ function acknowledgeDisclaimer(){
   document.getElementById('gateBg').style.display='none';
   document.body.style.overflow='';
   if(typeof gtag==='function')gtag('event','disclaimer_ack');
+  showPrompts();
 }
 checkDisclaimerGate();
 
@@ -1688,27 +1689,52 @@ function checkURLParams(){
   return false;
 }
 
+// ═══ BOTTOM PROMPTS ═══
+// First-time visitors see only the disclaimer. Nothing else appears until it is
+// accepted, and only one bottom prompt shows at a time (update before install).
+const PROMPT_EL={update:'updateToast',install:'pwaBanner'};
+const promptWant={update:false,install:false};
+function gateOpen(){return document.getElementById('gateBg').style.display==='flex';}
+function showPrompts(){
+  const u=document.getElementById('updateToast'),p=document.getElementById('pwaBanner');
+  if(gateOpen()){u.classList.remove('show');p.classList.remove('show');return;}
+  u.classList.toggle('show',promptWant.update);
+  p.classList.toggle('show',promptWant.install&&!promptWant.update);
+}
+function wantPrompt(k,on){promptWant[k]=on;showPrompts();}
+
 // ═══ PWA INSTALL PROMPT ═══
-let deferredPrompt=null;
+// Offered from the second visit, or after the first route has been planned.
+let deferredPrompt=null,routeFound=false,installTimer=null;
+let visits=1;
+try{
+  visits=+localStorage.getItem('safewalk_visits')||0;
+  if(!sessionStorage.getItem('safewalk_visit_counted')){visits++;localStorage.setItem('safewalk_visits',String(visits));sessionStorage.setItem('safewalk_visit_counted','1');}
+}catch(e){}
+const isIOS=/iPhone|iPad/.test(navigator.userAgent)&&!window.navigator.standalone;
+function maybeOfferInstall(){
+  try{if(localStorage.getItem('pwa-dismissed'))return;}catch(e){}
+  if(!deferredPrompt&&!isIOS)return;
+  if(visits<2&&!routeFound)return;
+  if(installTimer||promptWant.install)return;
+  installTimer=setTimeout(()=>{
+    if(isIOS&&!deferredPrompt)document.getElementById('pwaInstallBtn').textContent='How?';
+    wantPrompt('install',true);
+  },routeFound?3000:5000);
+}
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredPrompt=e;
-  // Show banner after 5 seconds if not dismissed before
-  if(!localStorage.getItem('pwa-dismissed')){
-    setTimeout(()=>document.getElementById('pwaBanner').classList.add('show'),5000);
-  }
+  maybeOfferInstall();
 });
 function installPWA(){
-  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(r=>{deferredPrompt=null;document.getElementById('pwaBanner').classList.remove('show');if(typeof gtag==='function')gtag('event','pwa_install',{outcome:r.outcome});});}
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(r=>{deferredPrompt=null;wantPrompt('install',false);if(typeof gtag==='function')gtag('event','pwa_install',{outcome:r.outcome});});}
   else{
     // iOS Safari or browser without beforeinstallprompt
     document.getElementById('pwaBanner').innerHTML=`<div class="pwa-banner-icon">🛡</div><div class="pwa-banner-text"><div class="pwa-banner-title">Add to Home Screen</div><div class="pwa-banner-sub">Tap <strong>Share ↗</strong> then <strong>"Add to Home Screen"</strong></div></div><button class="pwa-banner-close" onclick="dismissPWA()">✕</button>`;
   }
 }
-function dismissPWA(){document.getElementById('pwaBanner').classList.remove('show');localStorage.setItem('pwa-dismissed','1');}
-// Show iOS prompt after delay if standalone not detected
-if(/iPhone|iPad/.test(navigator.userAgent)&&!window.navigator.standalone&&!localStorage.getItem('pwa-dismissed')){
-  setTimeout(()=>{document.getElementById('pwaInstallBtn').textContent='How?';document.getElementById('pwaBanner').classList.add('show');},8000);
-}
+function dismissPWA(){wantPrompt('install',false);try{localStorage.setItem('pwa-dismissed','1');}catch(e){}}
+maybeOfferInstall();
 
 // ═══ SERVICE WORKER — offline app shell ═══
 // Caches the app shell (HTML/CSS/JS/icons + Leaflet/Firebase libs + visited map
@@ -1725,7 +1751,7 @@ if('serviceWorker' in navigator){
         if(!nw)return;
         nw.addEventListener('statechange',()=>{
           if(nw.state==='installed'&&navigator.serviceWorker.controller){
-            document.getElementById('updateToast').classList.add('show');
+            wantPrompt('update',true);
           }
         });
       });
@@ -1739,7 +1765,7 @@ if('serviceWorker' in navigator){
 function applySwUpdate(){
   if(swReg&&swReg.waiting){swReg.waiting.postMessage('SKIP_WAITING');}
   else{window.location.reload();}
-  document.getElementById('updateToast').classList.remove('show');
+  wantPrompt('update',false);
 }
 
 // ═══ OFFLINE / ONLINE STATUS ═══
