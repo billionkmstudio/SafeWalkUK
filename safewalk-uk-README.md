@@ -3,7 +3,7 @@
 **Find a lower-risk walking route at night, using real UK crime data, street lighting, CCTV and safe spaces.**
 搵出夜晚步行風險較低嘅路線 —— 結合英國真實罪案數據、街燈、CCTV 同安全地點。
 
-🌐 Live: **https://www.safewalkuk.app** · Current version: **v1.9.3**
+🌐 Live: **https://www.safewalkuk.app** · Current version: **v1.9.5**
 Built by [Billion Studio](https://www.billionstudio.co.uk/) · Contact: info@billionstudio.app
 
 > ⚠️ SafeWalk UK gives an **experimental risk indicator** based on public data. It does not guarantee safety and is not a substitute for your own judgement. In an emergency, call **999**.
@@ -75,7 +75,7 @@ Live data (crime, routing, POI, Firestore, analytics) is **never cached by the s
 ```
 UK Safe Walk/
 ├── index.html            # Entire app (HTML + CSS + JS, single file, no build step)
-├── sw.js                 # Service worker v1.9.3 (shell / library / tile caching)
+├── sw.js                 # Service worker v1.9.5 (shell / library / tile caching)
 ├── manifest.json         # PWA manifest
 ├── icon-192(.maskable).png, icon-512(.maskable).png
 ├── og-image.png          # Social share image
