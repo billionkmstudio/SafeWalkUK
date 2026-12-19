@@ -59,7 +59,7 @@ footer{padding-top:8px;padding-bottom:32px;font-size:.8rem;color:var(--t3)}
 <tr><th>What</th><th>Where it goes</th><th>How long</th></tr>
 <tr><td>Saved routes, recent routes, theme, &ldquo;disclaimer accepted&rdquo;, visit count</td><td>Your own browser only (localStorage)</td><td>Until you clear your browser data</td></tr>
 <tr><td>Start and destination you type, or your current location to fill &ldquo;Start&rdquo;</td><td>Sent to mapping, routing and crime-data services to build your route (see below). Not stored by us.</td><td>Not kept by SafeWalk UK</td></tr>
-<tr><td>Live location sharing (only if you press &ldquo;Start Journey&rdquo;)</td><td>Google Firebase (Firestore) database, readable by anyone with your private trip link</td><td>Deleted automatically about 24 hours after the trip starts</td></tr>
+<tr><td>Live location sharing (only if you press &ldquo;Start Journey&rdquo;)</td><td>Google Firebase (Firestore) database, readable by anyone with your private trip link</td><td>Deleted automatically, usually within 48 hours of the trip starting</td></tr>
 <tr><td>Community quick reports</td><td>Firestore, shown anonymously to other users</td><td>Shown for 30 days</td></tr>
 <tr><td>Usage statistics</td><td>Google Analytics 4</td><td>Google&rsquo;s retention setting (up to 14 months)</td></tr>
 </table>
@@ -80,7 +80,7 @@ footer{padding-top:8px;padding-bottom:32px;font-size:.8rem;color:var(--t3)}
 
 <h2>Live location sharing</h2>
 <p>If you press &ldquo;Start Journey &amp; Share Live Location&rdquo;, we create a trip record in Google Firebase (Firestore) containing: the start and destination names you entered, the planned route line, start time, expected duration, your latest location while sharing, and trip status. Anyone who has your private link can see this information until you stop sharing. Only share the link with people you trust.</p>
-<p>Sharing stops when you press stop, arrive, or close the page. Trip records are set to be deleted automatically about 24 hours after the trip starts.</p>
+<p>Sharing stops when you press stop, arrive, or close the page. Trip records expire 24 hours after the trip starts and are then deleted automatically, usually within a further 24 hours.</p>
 
 <h2>Community quick reports</h2>
 <p>A quick report stores the report type, the street name, its approximate coordinates and the time. It does not include who sent it. Reports are shown to other users for 30 days.</p>
