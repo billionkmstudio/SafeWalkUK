@@ -433,10 +433,10 @@ html{scroll-padding-top:env(safe-area-inset-top,0);}
   </div>
   <footer class="footer" id="mainFooter" onclick="toggleFooter()">
     <div class="footer-full">
-    © 2026 <a href="https://www.billionstudio.co.uk/" target="_blank" rel="noopener" style="color:var(--safe-t);text-decoration:none;font-weight:500;">Billion Studio</a>. All Rights Reserved. | <a href="mailto:info@billionstudio.app" style="color:var(--t2);text-decoration:none;" onclick="event.stopPropagation()">info@billionstudio.app</a> | <a href="#" onclick="event.stopPropagation();openLegalModal();" style="color:var(--t2);text-decoration:underline;">Disclaimer &amp; Terms</a> | <span style="font-family:'JetBrains Mono',monospace;">v1.9.3</span> | <span style="color:var(--t3);">Guides: <a href="/how-it-works/" onclick="event.stopPropagation()" style="color:var(--t2);">How it works</a> · <a href="/data-sources/" onclick="event.stopPropagation()" style="color:var(--t2);">Data sources</a> · <a href="/night-walking-safety-tips-uk/" onclick="event.stopPropagation()" style="color:var(--t2);">Safety tips</a> · <a href="/guildford/" onclick="event.stopPropagation()" style="color:var(--t2);">Guildford</a> · <a href="/london/" onclick="event.stopPropagation()" style="color:var(--t2);">London</a> · <a href="/manchester/" onclick="event.stopPropagation()" style="color:var(--t2);">Manchester</a> · <a href="/zh/" onclick="event.stopPropagation()" style="color:var(--t2);">中文指南</a></span><br>
+    © 2026 <a href="https://www.billionstudio.co.uk/" target="_blank" rel="noopener" style="color:var(--safe-t);text-decoration:none;font-weight:500;">Billion Studio</a>. All Rights Reserved. | <a href="mailto:info@billionstudio.app" style="color:var(--t2);text-decoration:none;" onclick="event.stopPropagation()">info@billionstudio.app</a> | <a href="/terms/" onclick="event.preventDefault();event.stopPropagation();openLegalModal();" style="color:var(--t2);text-decoration:underline;">Disclaimer &amp; Terms</a> | <a href="/privacy/" onclick="event.stopPropagation()" style="color:var(--t2);text-decoration:underline;">Privacy</a> | <span style="font-family:'JetBrains Mono',monospace;">v1.9.6</span> | <span style="color:var(--t3);">Guides: <a href="/how-it-works/" onclick="event.stopPropagation()" style="color:var(--t2);">How it works</a> · <a href="/data-sources/" onclick="event.stopPropagation()" style="color:var(--t2);">Data sources</a> · <a href="/night-walking-safety-tips-uk/" onclick="event.stopPropagation()" style="color:var(--t2);">Safety tips</a> · <a href="/guildford/" onclick="event.stopPropagation()" style="color:var(--t2);">Guildford</a> · <a href="/london/" onclick="event.stopPropagation()" style="color:var(--t2);">London</a> · <a href="/manchester/" onclick="event.stopPropagation()" style="color:var(--t2);">Manchester</a> · <a href="/zh/" onclick="event.stopPropagation()" style="color:var(--t2);">中文指南</a></span><br>
     <span style="color:var(--t3);font-size:9px;line-height:1.6;">Important: SafeWalk UK uses publicly available crime, mapping and location data to provide an experimental route-risk indicator. Crime data may be incomplete or delayed, and a higher score does not guarantee safety. Always use your own judgement and follow local safety advice.</span>
     </div>
-    <div class="footer-hint">© Billion Studio · v1.9.5 · tap for info</div>
+    <div class="footer-hint">© Billion Studio · v1.9.6 · tap for info</div>
   </footer>
 </div>
 
@@ -602,6 +602,8 @@ async function startCompanion(){
     const docRef=await db.collection('trips').add({
       fromName,toName,routeCoords:sampled,
       startTime:Date.now(),expectedDurationSec:r.duration,
+      // Firestore TTL policy on "expireAt" deletes trip records ~24h after start (see /privacy/)
+      expireAt:firebase.firestore.Timestamp.fromMillis(Date.now()+24*60*60*1000),
       currentLat:null,currentLng:null,lastUpdate:Date.now(),status:'active'
     });
     companionTripId=docRef.id;
@@ -1524,6 +1526,8 @@ You agree that route suggestions and Risk Scores are advisory only, and that you
 本條款不會排除或限制因經證實的嚴重疏忽、欺詐，或根據英國法律不可豁免的任何責任而引致的死亡或人身傷害責任。
 
 你同意路線建議及風險評分僅供參考，你本人須就個人安全及路線選擇的決定承擔全部責任。
+
+<p style="margin-top:14px;">Full pages · 完整版本: <a href="/terms/" target="_blank" rel="noopener">Disclaimer &amp; Terms</a> · <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="/zh/terms/" target="_blank" rel="noopener">免責聲明及條款</a> · <a href="/zh/privacy/" target="_blank" rel="noopener">私隱政策</a></p>
 </div>`;
   document.getElementById('modalBg').classList.add('open');
   document.body.style.overflow='hidden';
